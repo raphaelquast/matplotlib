@@ -613,7 +613,7 @@ class _ImageBase(mcolorizer.ColorizingArtist):
             self.stale = False
             return
         # for empty images, there is nothing to draw!
-        if self.get_array().size == 0:
+        if (a:=self.get_array()) is None or a.size == 0:
             self.stale = False
             return
         # actually render the image.
@@ -641,7 +641,9 @@ class _ImageBase(mcolorizer.ColorizingArtist):
         """Test whether the mouse event occurred within the image."""
         if (self._different_canvas(mouseevent)
                 # This doesn't work for figimage.
-                or not self.axes.contains(mouseevent)[0]):
+                or not self.axes.contains(mouseevent)[0]
+                # To support images without data.
+                or (a:=self.get_array()) is None or a.size == 0):
             return False, {}
         # TODO: make sure this is consistent with patch and patch
         # collection on nonlinear transformed coordinates.
